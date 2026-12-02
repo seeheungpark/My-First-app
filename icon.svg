@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#090b10"/>
+<path d="M100 205h55v102h-55zM357 205h55v102h-55zM155 230h202v52H155zM68 220h32v72H68zM412 220h32v72h-32z" fill="#69e0b1"/>
+<text x="256" y="390" text-anchor="middle" font-family="Arial,sans-serif" font-size="74" font-weight="800" fill="#f5f7fb">HF</text>
+</svg>

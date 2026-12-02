@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="흥핏">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>흥핏 | HEUNG FIT</title>
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#141821;--panel2:#1b2230;--line:#293142;--text:#f5f7fb;--muted:#98a2b3;--accent:#69e0b1;--danger:#ff7272}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{padding:22px 18px 12px;position:sticky;top:0;background:rgba(9,11,16,.94);backdrop-filter:blur(12px);z-index:5}
+.brand{font-size:12px;letter-spacing:3px;color:var(--accent);font-weight:800}.headline{font-size:27px;font-weight:850;margin:7px 0 2px}.sub{font-size:12px;color:var(--muted)}
+main{padding:8px 16px 20px;max-width:720px;margin:auto}.tab{display:none}.tab.active{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:10px 0}
+.card h3{font-size:15px;margin:0 0 12px}.metric{font-size:25px;font-weight:800}.muted{color:var(--muted);font-size:12px}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:12px;padding:12px 14px;background:var(--accent);color:#07120e;font-weight:800;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--accent);padding:7px 8px}
+button.danger{background:#3a1d25;color:#ffaaaa}
+input,select,textarea{width:100%;background:#0d1119;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;min-width:0}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+.row{display:flex;align-items:center;gap:8px}.row>*{flex:1}.row .fit{flex:0 0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:rgba(15,19,27,.97);border-top:1px solid var(--line);z-index:10}
+nav button{background:transparent;color:var(--muted);padding:7px 2px;font-size:11px;border-radius:10px}nav button.active{color:var(--accent);background:#172820}
+nav span{display:block;font-size:19px;margin-bottom:3px}
+.exercise{background:#0d1119;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.setrow{display:grid;grid-template-columns:25px 1fr 1fr 40px;gap:6px;align-items:center;margin:7px 0}.setrow input{padding:9px 5px;text-align:center}.setrow button{padding:8px 0}
+.pill{display:inline-block;background:#172820;color:var(--accent);padding:5px 9px;border-radius:30px;font-size:11px}
+.timer{font-size:42px;font-weight:850;letter-spacing:2px;text-align:center;padding:12px;color:var(--accent);font-variant-numeric:tabular-nums}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+canvas{width:100%;height:210px;background:#0d1119;border-radius:12px}
+.empty{padding:18px;color:var(--muted);font-size:13px;text-align:center}
+.small{font-size:11px;color:var(--muted)}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="brand">HEUNG FIT</div><div class="headline" id="pageTitle">오늘도 기록하자.</div><div class="sub" id="todayText"></div></header>
+<main>
+<section class="tab active" id="home">
+ <div class="grid">
+  <div class="card"><div class="muted">최근 7일 운동</div><div class="metric" id="weekCount">0회</div></div>
+  <div class="card"><div class="muted">누적 운동</div><div class="metric" id="totalCount">0회</div></div>
+ </div>
+ <div class="card"><h3>오늘의 운동</h3><div id="todayWorkout" class="muted">아직 오늘 기록이 없어.</div><button style="margin-top:12px;width:100%" onclick="newWorkout()">오늘 운동 기록하기</button></div>
+ <div class="card"><h3>최근 체중</h3><div class="metric" id="latestWeight">-- kg</div><div class="muted" id="weightDate">체중을 기록해 봐.</div></div>
+ <div class="card"><h3>최근 운동</h3><div id="recentWorkouts" class="muted">운동 기록이 여기에 표시돼.</div></div>
+</section>
+
+<section class="tab" id="workout">
+ <div class="card">
+  <h3>운동 정보</h3>
+  <div class="row"><div><label>날짜</label><input type="date" id="workDate"></div><div><label>운동 부위</label><select id="bodyPart"><option>하체</option><option>가슴</option><option>등</option><option>어깨</option><option>팔</option><option>복근</option><option>전신</option></select></div></div>
+ </div>
+ <div class="card"><div class="row"><h3 style="margin:0">근력 운동</h3><button class="fit secondary" onclick="addExercisePrompt()">＋ 종목 추가</button></div><div id="exerciseList"><div class="empty">운동 종목을 추가해 줘.</div></div></div>
+ <div class="card">
+  <h3>휴식 타이머</h3><div class="timer" id="timerDisplay">01:30</div>
+  <div class="row"><button class="secondary" onclick="toggleTimer()" id="timerToggle">시작</button><button class="secondary" onclick="resetTimer()">초기화</button></div>
+  <div class="row" style="margin-top:8px"><button class="secondary" onclick="setTimer(60)">60초</button><button class="secondary" onclick="setTimer(90)">90초</button><button class="secondary" onclick="setTimer(120)">120초</button><button class="secondary" onclick="setTimer(180)">180초</button></div>
+ </div>
+ <div class="card"><div class="row"><h3 style="margin:0">유산소 운동</h3><button class="fit secondary" onclick="addCardio()">＋ 유산소 추가</button></div><div id="cardioList"><div class="empty">유산소 운동을 추가할 수 있어.</div></div></div>
+ <div class="card"><label>메모</label><textarea id="workNote" rows="2" placeholder="오늘 운동 메모"></textarea><button style="width:100%;margin-top:12px" onclick="saveWorkout()">운동 기록 저장</button></div>
+</section>
+
+<section class="tab" id="stats">
+ <div class="card"><h3>운동별 중량 변화</h3><label>운동 종목</label><select id="exerciseSelect" onchange="drawStats()"><option value="">운동 기록을 먼저 추가해 줘</option></select><canvas id="exerciseChart" width="640" height="300"></canvas><div class="small">각 날짜에 기록한 세트 중량 기준</div></div>
+ <div class="card"><h3>체중 변화</h3><canvas id="weightChart" width="640" height="300"></canvas><div class="small">날짜별 체중 기록</div></div>
+</section>
+
+<section class="tab" id="profile">
+ <div class="card"><h3>매일 체중 기록</h3><label>날짜</label><input type="date" id="weightDateInput"><label>체중 (kg)</label><input type="number" id="weightInput" step="0.1" min="1" placeholder="예: 94.5"><button style="width:100%;margin-top:12px" onclick="saveWeight()">체중 저장</button></div>
+ <div class="card"><h3>체중 기록 내역</h3><div id="weightHistory" class="muted">아직 체중 기록이 없어.</div></div>
+ <div class="card"><h3>데이터 백업</h3><div class="muted">기록은 이 브라우저의 기기 저장공간에 보관돼. 기기 변경이나 브라우저 데이터 삭제에 대비해 백업해 줘.</div><div class="row" style="margin-top:12px"><button class="secondary" onclick="exportData()">백업 내보내기</button><button class="secondary" onclick="document.getElementById('importFile').click()">백업 가져오기</button></div><input class="hidden" type="file" id="importFile" accept="application/json" onchange="importData(event)"></div>
+</section>
+</main>
+<nav>
+ <button class="active" data-tab="home" onclick="showTab('home')"><span>⌂</span>홈</button>
+ <button data-tab="workout" onclick="showTab('workout')"><span>🏋</span>운동 기록</button>
+ <button data-tab="stats" onclick="showTab('stats')"><span>▥</span>통계</button>
+ <button data-tab="profile" onclick="showTab('profile')"><span>◉</span>내 정보</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='heungfit-v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"workouts":[],"weights":[]}');
+let currentExercises=[],currentCardio=[],timerLeft=90,timerInterval=null,timerRunning=false;
+const today=()=>new Date().toISOString().slice(0,10);
+$('todayText').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+$('workDate').value=today();$('weightDateInput').value=today();
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function showTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));$('pageTitle').textContent=({home:'오늘도 기록하자.',workout:'운동 기록',stats:'나의 운동 통계',profile:'내 정보'})[id];if(id==='stats')drawStats()}
+function newWorkout(){currentExercises=[];currentCardio=[];$('workDate').value=today();$('bodyPart').value='하체';$('workNote').value='';renderEditor();showTab('workout')}
+function addExercise(name){currentExercises.push({id:crypto.randomUUID(),name,sets:[{weight:0,reps:10,done:false},{weight:0,reps:10,done:false},{weight:0,reps:10,done:false}]});renderEditor()}
+function addExercisePrompt(){let presets=['스쿼트','레그프레스','레그컬','레그익스텐션','벤치프레스','덤벨프레스','랫풀다운','시티드로우','숄더프레스','사이드레터럴레이즈','바벨컬','푸시다운','데드리프트','런지','플랭크'];let choice=prompt('운동 종목을 입력하거나 기본 종목명을 입력해 줘.\\n기본 목록: '+presets.join(', '));if(choice&&choice.trim())addExercise(choice.trim())}
+function renderEditor(){$('exerciseList').innerHTML=currentExercises.length?'':'<div class="empty">운동 종목을 추가해 줘.</div>';currentExercises.forEach(ex=>{let div=document.createElement('div');div.className='exercise';div.innerHTML=`<div class="row"><b>${escapeHtml(ex.name)}</b><button class="ghost fit" onclick="removeExercise('${ex.id}')">삭제</button></div><div class="setrow small"><span>세트</span><span>중량 kg</span><span>횟수</span><span>완료</span></div>`;ex.sets.forEach((s,i)=>{let row=document.createElement('div');row.className='setrow';row.innerHTML=`<span>${i+1}</span><input type="number" min="0" step="0.5" value="${s.weight}" aria-label="중량"><input type="number" min="1" value="${s.reps}" aria-label="횟수"><button class="secondary">${s.done?'✓':'○'}</button>`;let ins=row.querySelectorAll('input');ins[0].onchange=e=>s.weight=Number(e.target.value);ins[1].onchange=e=>s.reps=Number(e.target.value);row.querySelector('button').onclick=()=>{s.done=!s.done;row.querySelector('button').textContent=s.done?'✓':'○';if(s.done)setTimer(90,true)};div.appendChild(row)});let add=document.createElement('button');add.className='secondary';add.textContent='＋ 세트 추가';add.style.marginTop='8px';add.onclick=()=>{let last=ex.sets.at(-1)||{weight:0,reps:10};ex.sets.push({weight:last.weight,reps:last.reps,done:false});renderEditor()};div.appendChild(add);$('exerciseList').appendChild(div)})}
+function removeExercise(id){currentExercises=currentExercises.filter(x=>x.id!==id);renderEditor()}
+function addCardio(){currentCardio.push({type:'천국의 계단',minutes:15,distance:0});renderCardio()}
+function renderCardio(){$('cardioList').innerHTML=currentCardio.length?'':'<div class="empty">유산소 운동을 추가할 수 있어.</div>';currentCardio.forEach((c,i)=>{let d=document.createElement('div');d.className='exercise';d.innerHTML=`<label>종류</label><select><option>천국의 계단</option><option>러닝머신</option><option>사이클</option><option>일립티컬</option><option>걷기</option><option>기타</option></select><div class="row"><div><label>시간 (분)</label><input type="number" min="1" value="${c.minutes}"></div><div><label>거리 (km)</label><input type="number" min="0" step=".1" value="${c.distance}"></div><button class="danger fit" style="margin-top:24px" onclick="currentCardio.splice(${i},1);renderCardio()">삭제</button></div>`;let sel=d.querySelector('select'),ins=d.querySelectorAll('input');sel.value=c.type;sel.onchange=e=>c.type=e.target.value;ins[0].onchange=e=>c.minutes=Number(e.target.value);ins[1].onchange=e=>c.distance=Number(e.target.value);$('cardioList').appendChild(d)})}
+function saveWorkout(){if(!currentExercises.length&&!currentCardio.length){alert('운동 종목 또는 유산소를 추가해 줘.');return}data.workouts.unshift({id:crypto.randomUUID(),date:$('workDate').value,bodyPart:$('bodyPart').value,exercises:currentExercises,cardio:currentCardio,note:$('workNote').value});persist();alert('운동 기록을 저장했어!');showTab('home')}
+function setTimer(seconds,auto=false){timerLeft=seconds;updateTimer();if(auto)startTimer();else if(timerRunning)startTimer()}
+function updateTimer(){$('timerDisplay').textContent=String(Math.floor(timerLeft/60)).padStart(2,'0')+':'+String(timerLeft%60).padStart(2,'0')}
+function startTimer(){clearInterval(timerInterval);timerRunning=true;$('timerToggle').textContent='일시정지';timerInterval=setInterval(()=>{timerLeft--;updateTimer();if(timerLeft<=0){clearInterval(timerInterval);timerRunning=false;$('timerToggle').textContent='시작';if(navigator.vibrate)navigator.vibrate([300,150,300]);alert('휴식 시간이 끝났어! 다음 세트 가자 💪')}},1000)}
+function toggleTimer(){if(timerRunning){clearInterval(timerInterval);timerRunning=false;$('timerToggle').textContent='시작'}else startTimer()}
+function resetTimer(){clearInterval(timerInterval);timerRunning=false;timerLeft=90;$('timerToggle').textContent='시작';updateTimer()}
+function saveWeight(){let date=$('weightDateInput').value,w=Number($('weightInput').value);if(!date||!w||w<1){alert('날짜와 체중을 정확히 입력해 줘.');return}data.weights=data.weights.filter(x=>x.date!==date);data.weights.push({id:crypto.randomUUID(),date,weight:w});data.weights.sort((a,b)=>b.date.localeCompare(a.date));$('weightInput').value='';persist();alert('체중을 저장했어!')}
+function renderAll(){let last7=new Date();last7.setDate(last7.getDate()-6);let start=last7.toISOString().slice(0,10);$('weekCount').textContent=data.workouts.filter(w=>w.date>=start).length+'회';$('totalCount').textContent=data.workouts.length+'회';let tw=data.workouts.find(w=>w.date===today());$('todayWorkout').textContent=tw?`${tw.bodyPart} · ${tw.exercises.length}개 종목 · 유산소 ${tw.cardio.length}건`:'아직 오늘 기록이 없어.';let wt=[...data.weights].sort((a,b)=>b.date.localeCompare(a.date))[0];$('latestWeight').textContent=wt?wt.weight.toFixed(1)+' kg':'-- kg';$('weightDate').textContent=wt?wt.date:'체중을 기록해 봐.';$('recentWorkouts').innerHTML=data.workouts.length?data.workouts.slice(0,5).map(w=>`<div class="item"><b>${escapeHtml(w.bodyPart)}</b><span class="muted"> · ${w.date}</span><div class="small">${w.exercises.map(e=>escapeHtml(e.name)).join(' · ')||'유산소 운동'}</div></div>`).join(''):'운동 기록이 여기에 표시돼.';$('weightHistory').innerHTML=data.weights.length?[...data.weights].sort((a,b)=>b.date.localeCompare(a.date)).map(w=>`<div class="item row"><span>${w.date}</span><b>${w.weight.toFixed(1)} kg</b><button class="danger fit" onclick="deleteWeight('${w.id}')">삭제</button></div>`).join(''):'아직 체중 기록이 없어.';let names=[...new Set(data.workouts.flatMap(w=>w.exercises.map(e=>e.name)))].sort();let old=$('exerciseSelect').value;$('exerciseSelect').innerHTML=names.length?names.map(n=>`<option>${escapeHtml(n)}</option>`).join(''):'<option value="">운동 기록을 먼저 추가해 줘</option>';if(names.includes(old))$('exerciseSelect').value=old;drawStats()}
+function deleteWeight(id){data.weights=data.weights.filter(x=>x.id!==id);persist()}
+function drawLine(canvas,points,suffix){let ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#293142';ctx.lineWidth=1;for(let i=1;i<4;i++){let y=h*i/4;ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(w-15,y);ctx.stroke()}if(!points.length){ctx.fillStyle='#98a2b3';ctx.font='18px sans-serif';ctx.fillText('기록이 쌓이면 그래프가 표시돼.',40,h/2);return}let vals=points.map(p=>p.v),min=Math.min(...vals),max=Math.max(...vals);if(min===max){min-=1;max+=1}ctx.strokeStyle='#69e0b1';ctx.lineWidth=4;ctx.beginPath();points.forEach((p,i)=>{let x=40+(w-65)*(points.length===1?.5:i/(points.length-1)),y=h-35-(h-65)*(p.v-min)/(max-min);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();points.forEach((p,i)=>{let x=40+(w-65)*(points.length===1?.5:i/(points.length-1)),y=h-35-(h-65)*(p.v-min)/(max-min);ctx.fillStyle='#69e0b1';ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill()});ctx.fillStyle='#98a2b3';ctx.font='16px sans-serif';ctx.fillText(max.toFixed(1)+suffix,5,22);ctx.fillText(min.toFixed(1)+suffix,5,h-8)}
+function drawStats(){let name=$('exerciseSelect').value;let exPoints=[];data.workouts.forEach(w=>w.exercises.filter(e=>e.name===name).forEach(e=>{let valid=e.sets.filter(s=>s.weight>0);if(valid.length)exPoints.push({date:w.date,v:Math.max(...valid.map(s=>s.weight))})}));exPoints.sort((a,b)=>a.date.localeCompare(b.date));drawLine($('exerciseChart'),exPoints,'kg');let wp=[...data.weights].sort((a,b)=>a.date.localeCompare(b.date)).map(x=>({date:x.date,v:x.weight}));drawLine($('weightChart'),wp,'kg')}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='heungfit-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.workouts)||!Array.isArray(d.weights))throw Error();if(confirm('현재 기록을 백업 파일 내용으로 교체할까?')){data=d;persist();alert('백업을 복원했어.')}}catch{alert('올바른 흥핏 백업 파일이 아니야.')}};r.readAsText(f)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+renderAll();renderEditor();updateTimer();
+</script>
+</body>
+</html>
